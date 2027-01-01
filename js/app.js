@@ -196,7 +196,7 @@
   const nav2 = (next, off) => `<div class="row mnx">${next ? `<button class="btn on" data-act="nnext"${off ? ' disabled' : ''}>${next}</button>` : ''}${N.step === 'h' ? '' : '<button class="btn" data-act="nback">رجوع</button>'}</div>`;
   const cntRow = (k, n, t, add, dec) => `<li><span>${t}</span><span class="pm"><button data-act="${dec}" data-k="${k}" aria-label="أنقص ${t}">−</button><output>${n}</output><button data-act="${add}" data-k="${k}" aria-label="زد ${t}"${n >= HEIRS[k].max ? ' disabled' : ''}>+</button></span></li>`;
 
-  const heirsStep = (S, title, next) => { const r = solve(S.h, PRESETS[C.m]); return `<h2 tabindex="-1">${title}</h2><div class="flds" style="max-width:620px;margin-block:12px 16px"><label class="fd">المتوفى<select id="csex"><option value="m"${S.sex === 'm' ? ' selected' : ''}>رجل</option><option value="f"${S.sex === 'f' ? ' selected' : ''}>امرأة</option></select></label><label class="fd">القول المعمول به<select id="cm">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}"${k === C.m ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label></div>
+  const heirsStep = (S, title, next, fixed) => { const r = solve(S.h, PRESETS[C.m]); return `<h2 tabindex="-1">${title}</h2><div class="flds" style="max-width:620px;margin-block:12px 16px">${fixed ? '' : `<label class="fd">المتوفى<select id="csex"><option value="m"${S.sex === 'm' ? ' selected' : ''}>رجل</option><option value="f"${S.sex === 'f' ? ' selected' : ''}>امرأة</option></select></label>`}<label class="fd">القول المعمول به<select id="cm">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}"${k === C.m ? ' selected' : ''}>${p.name}</option>`).join('')}</select></label></div>
     <div class="calc"><div id="fam">${famSvg(r, S)}<div class="key"><span class="cf">صاحب فرض</span><span class="ca">عاصب</span><span class="cb">محجوب</span></div></div><div><ul class="cnt" style="margin-top:0">${r.heirs.map((h) => cntRow(h.key, h.n, the(h.key), 'add', 'dec')).join('')}</ul>${next}</div></div>`; };
   const mHeirs = () => heirsStep(N, 'من ورثة الميت الأول؟', nav2('التالي', solve(N.h, PRESETS[C.m]).empty));
 
@@ -249,12 +249,12 @@
     paint(box, move, () => stepper() + { h: mHeirs, who: mWho, rel: mRel, res: mRes }[N.step](), () => { N = N0(); }); store.set('munas', N); };
 
   /* ===== حاسبة الحمل ===== */
-  const H0 = () => ({ h: {}, sex: 'm', who: '', know: '', born: '', step: 'h', t: '' });
+  const H0 = () => ({ h: {}, sex: 'm', who: 'wife', other: false, know: '', born: '', step: 'h', t: '' });
   let H = Object.assign(H0(), store.get('haml', {}));
   const onH = () => location.hash === '#hasiba-haml', cur = () => onM() ? N : onH() ? H : C;
   const hamlPage = () => `<section class="band deep" style="padding-block:28px"><h1>حاسبة الحمل</h1><p style="margin:8px 0 14px">في الورثة حمل لم يولد بعد.</p>${calcTabs(2)}</section><section class="band calcx" id="hm" style="padding-top:22px"></section>`;
-  const hWho = () => { const m = H.sex === 'm', o = m ? 'ه' : 'ها'; return [...(m ? [['wife', 'زوجة المتوفى']] : []), ['mother', `أم${o}`, `من أب${m ? 'يه' : 'يها'}`], ['mother2', `أم${o}`, `من غير أب${m ? 'يه' : 'يها'}`], ['fw', `زوجة أب${m ? 'يه' : 'يها'}`], ['sw', `زوجة ابن${o}`], ['bw', `زوجة أخ${m ? 'يه' : 'يها'}`, 'الشقيق'], ['bw2', `زوجة أخ${m ? 'يه' : 'يها'}`, 'لأب'], ['uw', `زوجة عم${o}`, 'الشقيق'], ['uw2', `زوجة عم${o}`, 'لأب'], ['gw', `زوجة جد${o}`]]; };
-  const hStep = (i) => stp(['الورثة', 'الحامل', 'الحل'], i);
+  const hWho = () => { const m = H.sex === 'm', o = m ? 'ه' : 'ها'; return !H.other ? [['wife', '']] : [['mother', `أم${o}`, `من أب${m ? 'يه' : 'يها'}`], ['mother2', `أم${o}`, `من غير أب${m ? 'يه' : 'يها'}`], ['fw', `زوجة أب${m ? 'يه' : 'يها'}`], ['sw', `زوجة ابن${o}`], ['bw', `زوجة أخ${m ? 'يه' : 'يها'}`, 'الشقيق'], ['bw2', `زوجة أخ${m ? 'يه' : 'يها'}`, 'لأب'], ['uw', `زوجة عم${o}`, 'الشقيق'], ['uw2', `زوجة عم${o}`, 'لأب'], ['gw', `زوجة جد${o}`]]; };
+  const hStep = (i) => H.other ? stp(['الورثة', 'الحامل', 'الحل'], i) : stp(['الورثة', 'الحل'], i && 1);
   const hAsk = () => `<h2 tabindex="-1">من الحامل؟</h2><div class="who">${hWho().map(([k, t, n]) => `<button class="btn" data-act="hwho" data-k="${k}">${t}${n ? ` <small>${n}</small>` : ''}</button>`).join('')}</div><div class="row mnx"><button class="btn" data-act="hback">رجوع</button></div>`;
   const hRun = () => Haml.run({ h: H.h, m: C.m, who: H.who, know: H.know });
   const hNm = (R, k) => label(k, R.h[k]);
@@ -262,7 +262,7 @@
     return table([['الوارث', 'النسبة', 'المئوية', ...(t > 0 ? ['النصيب'] : [])], ...R.keys.flatMap((k) => [row(hNm(R, k), R.give[k]), ...(R.h[k] > 1 && R.give[k] ? [row('لكل واحد', R.give[k] / R.h[k])] : [])]), ...(R.left ? [row('الباقي لبيت المال', R.left)] : []), row('الموقوف', R.held)]); };
   const hBorn = (R) => { if (!H.born) return ''; const B = Haml.born(R, H.born), t = toNum(H.t), f = (x) => t > 0 ? num(t * x / B.J) : mixed(x, B.J), sg = (x) => x < 0 ? `<span class="bad">يردّ ${f(-x)}</span>` : x ? f(x) : '—';
     return table([['الوارث', 'أخذ قبل', 'له الآن', 'المجموع'], ...B.rows.map((x) => [hNm(R, x.key), x.had ? f(x.had) : '—', sg(x.more), `<b>${x.all ? f(x.all) : '—'}</b>`]), ...(H.born === '0' ? [] : [['المولود', '—', B.baby ? f(B.baby) : '—', `<b>${B.baby ? f(B.baby) : '—'}</b>`]]), ...(B.left ? [['الباقي لبيت المال', B.left - B.leftMore ? f(B.left - B.leftMore) : '—', sg(B.leftMore), `<b>${f(B.left)}</b>`]] : [])]); };
-  const hRes = () => { const w = hWho().find((x) => x[0] === H.who), cap = `الحامل: ${w[1]}${w[2] ? ' ' + w[2] : ''}`, back = '<div class="row mnx"><button class="btn" data-act="hback">رجوع</button><button class="btn" data-act="hnew">مسألة جديدة</button></div>';
+  const hRes = () => { const w = hWho().find((x) => x[0] === H.who), cap = H.other ? `الحامل: ${w[1]}${w[2] ? ' ' + w[2] : ''}` : 'المتوفى رجل، والحامل زوجته', back = '<div class="row mnx"><button class="btn" data-act="hback">رجوع</button><button class="btn" data-act="hnew">مسألة جديدة</button></div>';
     const kn = `<label class="fd" style="max-width:360px;margin-block:12px 18px">ماذا عُرف عن الحمل؟<select id="hkn">${[['', 'لم يُعرف'], ['1', 'واحد، ولم يُعرف جنسه'], ...['m', 'f', 'mm', 'ff', 'mf'].map((k) => [k, Haml.BORN[k][0]])].map(([k, t]) => `<option value="${k}"${k === H.know ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
     if (C.m === 'maliki') return `<h2 tabindex="-1">الحل</h2><p class="note">عند المالكية لا تُقسم التركة حتى الوضع.</p>${back}`;
     const R = hRun(), nm = (k) => label(k, 1) + (R.h[k] > 1 ? ' / ' + R.h[k] : ''), E = R.E.map((e) => ({ t: e.t, S: e.S, left: e.left, baby: e.baby, r: { musahh: e.D } }));
@@ -272,8 +272,8 @@
     return `<h2 tabindex="-1">الحل</h2>${kn}${taqdir(cap, E, rows, 'الحمل', R.zero.map(nm))}${note}<details class="read"><summary>شرح الحل</summary>${why}</details>
       <h3 style="margin:22px 0 10px">ما يعطى كل وارث الآن</h3><label class="fd" style="max-width:360px;margin-bottom:12px"><span>المقدار <small>(اختياري)</small></span><input type="text" inputmode="decimal" id="ht" autocomplete="off" value="${H.t.replace(/[^\d٠-٩.,٫٬ ]/g, '')}"></label><div id="hnow" style="max-width:760px">${hNow(R)}</div>
       ${R.held ? `<h3 style="margin:26px 0 4px">إذا وُلد الحمل</h3><div class="chips">${Object.entries(Haml.BORN).map(([k, [t]]) => `<button data-act="hborn" data-k="${k}" aria-pressed="${H.born === k}">${t}</button>`).join('')}</div><div id="hborn" style="max-width:760px" aria-live="polite">${hBorn(R)}</div>` : ''}${back}`; };
-  const drawHaml = (move) => { const box = $('#hm'); if (!box) return; if (H.step === 'res' && !hWho().some((x) => x[0] === H.who)) H.step = 'h';
-    paint(box, move, () => ({ h: () => hStep(0) + heirsStep(H, 'من الورثة غير الحمل؟', '<div class="row mnx"><button class="btn on" data-act="hnext">التالي</button></div>'), who: () => hStep(1) + hAsk(), res: () => hStep(2) + hRes() })[H.step](), () => { H = H0(); }); store.set('haml', H); };
+  const drawHaml = (move) => { const box = $('#hm'); if (!box) return; if (!H.other) { H.sex = 'm'; H.who = 'wife'; H.h.wife = H.h.wife || 1; if (H.step === 'who') H.step = 'h'; } if (H.step === 'res' && !hWho().some((x) => x[0] === H.who)) H.step = 'h';
+    paint(box, move, () => ({ h: () => hStep(0) + (H.other ? '' : '<p class="case">المتوفى رجل، والحامل زوجته</p>') + heirsStep(H, H.other ? 'من الورثة غير الحمل؟' : 'من الورثة مع الزوجة والحمل؟', `<div class="row mnx"><button class="btn on" data-act="hnext">${H.other ? 'التالي' : 'الحل'}</button></div><button class="lnk" data-act="hother">${H.other ? 'الحامل زوجة المتوفى' : 'الحامل غير الزوجة'}</button>`, !H.other), who: () => hStep(1) + hAsk(), res: () => hStep(2) + hRes() })[H.step](), () => { H = H0(); }); store.set('haml', H); };
   const draw = () => onM() ? drawMunas() : onH() ? drawHaml() : drawCalc();
 
   /* ===== التدريب ===== */
@@ -335,7 +335,7 @@
       const qs = $$('.q'), d = qs.filter((x) => x.dataset.d); if (d.length === qs.length) { const id = location.hash.slice(1); if (!done.includes(id)) { done = [...done, id]; store.set('done', done); } $('#score').innerHTML = `<b class="good">أجبت عن ${d.filter((x) => x.dataset.d === '1').length} من ${qs.length} إجابة صحيحة، واكتمل الدرس.</b>`; } },
     add(b) { const S = cur(), k = b.dataset.k, m = HEIRS[k].max, n = S.h[k] || 0; if (n < m) S.h[k] = n + 1; else if (m === 1) delete S.h[k]; N.deaths = onM() ? [] : N.deaths; draw(); },
     dec(b) { const S = cur(), k = b.dataset.k; if (--S.h[k] <= 0) delete S.h[k]; N.deaths = onM() ? [] : N.deaths; draw(); },
-    hnext() { H.step = 'who'; drawHaml(1); }, hback() { H.step = H.step === 'res' ? 'who' : 'h'; drawHaml(1); }, hnew() { H = H0(); drawHaml(1); }, hwho(b) { H.who = b.dataset.k; H.born = ''; H.step = 'res'; drawHaml(1); }, hborn(b) { H.born = b.dataset.k; drawHaml(); },
+    hother() { H.other = !H.other; H.who = ''; H.born = ''; delete H.h.husband; delete H.h.wife; H.sex = 'm'; drawHaml(1); }, hnext() { H.step = H.other ? 'who' : 'res'; H.born = ''; drawHaml(1); }, hback() { H.step = H.step === 'res' && H.other ? 'who' : 'h'; drawHaml(1); }, hnew() { H = H0(); drawHaml(1); }, hwho(b) { H.who = b.dataset.k; H.born = ''; H.step = 'res'; drawHaml(1); }, hborn(b) { H.born = b.dataset.k; drawHaml(); },
     nnext() { N.step = N.step === 'h' ? (N.deaths.length ? 'rel' : 'who') : 'res'; drawMunas(1); }, nmore() { N.step = 'who'; drawMunas(1); }, nnew() { N = N0(); drawMunas(1); },
     nback() { if (N.step === 'who') N.step = N.deaths.length ? 'res' : 'h'; else if (N.step === 'rel') { N.deaths.pop(); N.step = 'who'; } else N.step = 'rel'; drawMunas(1); },
     nwho(b) { N.deaths.push({ who: b.dataset.id, ov: {}, add: {} }); N.step = 'rel'; drawMunas(1); },
