@@ -319,7 +319,7 @@
 
   /* ===== التنقل ===== */
   const NAV = [['durus', 'الدروس', 'M4 5h7v15H4zM13 5h7v15h-7z'], ['fard-nisf', 'المشجرات', 'M12 21V9M12 15 6 10M12 13l6-5M12 9V4M6 10V6M18 8V4'], ['hasiba', 'الحاسبة', 'M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0'], ['tadrib', 'التدريب', 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'], ['bitaqat', 'البطاقات', 'M3 7h13v13H3zM7 4h14v13']];
-  const route = () => { const id = decodeURIComponent(location.hash.slice(1)) || 'home'; if (id === 'main') return; let html, t, nav = id; const l = LESSONS.find((x) => x.id === id), f = id.startsWith('fard-') && FARD_TREES.find((x) => 'fard-' + x.id === id), h = id.startsWith('warith-') && HEIR_TREES.find((x) => 'warith-' + x.id === id);
+  const route = () => { let id = 'home'; try { id = decodeURIComponent(location.hash.slice(1)) || id; } catch { /* رابط تالف: الرئيسية */ } if (id === 'main') return; let html, t, nav = id; const l = LESSONS.find((x) => x.id === id), f = id.startsWith('fard-') && FARD_TREES.find((x) => 'fard-' + x.id === id), h = id.startsWith('warith-') && HEIR_TREES.find((x) => 'warith-' + x.id === id);
     if (l) { html = lesson(l); t = l.t; nav = 'durus'; } else if (f) { html = fardPage(f); t = 'مشجرة ' + f.t; nav = 'fard-nisf'; } else if (h) { html = heirPage(h); t = 'أحوال ' + h.t; nav = 'fard-nisf'; }
     else if (id === 'tadrib-4') { T.lv = 4; T.cur = null; T.checked = false; html = trainPage(); t = 'التدريب'; nav = 'tadrib'; }
     else if (id === 'hasiba-munasakhat') { html = munasPage(); t = 'حاسبة المناسخات'; nav = 'hasiba'; }
