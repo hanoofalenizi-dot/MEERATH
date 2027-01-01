@@ -3,6 +3,7 @@ const K = require('../js/engine.js'), fs = require('fs'), path = require('path')
 const src = ['lessons', 'lessons-more', 'trees'].map((f) => fs.readFileSync(path.join(__dirname, '../js/' + f + '.js'), 'utf8')).join('\n');
 const { LESSONS, HEIR_TREES, FARD_TREES, pick, V } = new Function('module', src + '\nreturn { LESSONS, HEIR_TREES, FARD_TREES, pick, V };')(undefined);
 const strip = (s) => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[ٱأإآا]/g, '').replace(/[ىئي]/g, 'ي').replace(/ؤ/g, 'و').replace(/ء/g, '').replace(/\s+/g, ' ').trim();
+LESSONS.forEach((l, i) => assert(!i || l.stage >= LESSONS[i - 1].stage, 'ترتيب المراحل: ' + l.id));
 let cases = 0, ay = 0; const Q = process.argv[2] && strip(require(require('path').resolve(process.argv[2])).flatMap((s) => s.verses.map((v) => v.text)).join(' '));
 for (const l of LESSONS) { for (const q of l.quiz) assert(q[1][q[2]] && q[3], q[0]);
   for (const b of l.body) { if (b.case) { const r = K.solve(b.case, b.opt); cases++; assert.equal(r.heirs.reduce((a, h) => a + h.allS, 0), r.musahh); }

@@ -224,7 +224,7 @@
       let best = cand[0];
       for (const x of cand) if (cmp(x.f, best.f) > 0) best = x;
       const eq = cand.filter((x) => cmp(x.f, best.f) === 0).map((x) => x.t);
-      notes.push({ t: 'الأحظ للجد', d: cand.map((x) => x.t + ' = ' + x.f.n + '/' + x.f.d).join('، ') + '. ' + (eq.length > 1 ? 'واستوى له: ' + eq.join(' و') + '.' : 'فالأحظ له ' + best.t + '.') });
+      notes.push({ t: 'الأحظ للجد', d: cand.map((x) => x.t + ' = ' + x.f.n + '/' + x.f.d).join('، ') + '. ' + (eq.length > 1 ? 'واستوى له: ' + eq.join(' و') + '.' : 'فالأحظ له ' + best.t + '.'), eq });
       const mix = full.length && pat.length;
       if (mix) notes.push({ t: 'المعادّة', d: 'يعد الأشقاء الإخوة لأب على الجد في المقاسمة، ثم يرجعون عليهم فيأخذون ما بأيديهم، إلا الشقيقة الواحدة فلها إلى تمام النصف.' });
       const why = 'الجد مع الإخوة على قول زيد رضي الله عنه.';
