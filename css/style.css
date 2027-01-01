@@ -95,7 +95,7 @@ label.fd{display:grid;gap:4px;font-size:15.5px;color:var(--mute)}input[type=text
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--f)}.deep .bar{background:#ffffff33}.deep .bar i{background:var(--leaf)}
 .tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.tr .why{grid-column:1/-1;font-size:15.5px;margin:0}.good{color:var(--f);font-weight:600}.bad{color:var(--b);font-weight:600}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 36px;margin-top:18px}.gl div{border-top:1px solid var(--line);padding:12px 0}.gl dt{font-weight:600;color:var(--f);font-size:18px}.gl dd{margin:0}
-@media(max-width:899px){#nav{position:fixed;inset:auto 0 0;background:var(--deep);justify-content:space-around;gap:0;padding:4px 4px max(4px,env(safe-area-inset-bottom));z-index:6;border-top:1px solid #ffffff2e}#nav a{flex:1;flex-direction:column;gap:0;font-size:13.5px;padding:5px 2px;text-align:center}#nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}footer{padding-bottom:74px}
+@media(max-width:899px){#nav{position:fixed;inset:auto 0 0;background:var(--deep);justify-content:space-around;gap:0;padding:4px 4px max(4px,env(safe-area-inset-bottom));z-index:6;border-top:1px solid #ffffff2e}#nav a{flex:1;flex-direction:column;gap:0;font-size:13.5px;padding:5px 2px;text-align:center}#nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}footer{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .hero,.calc{grid-template-columns:minmax(0,1fr)}.hero{padding-top:30px}.path a{flex-wrap:wrap;gap:0 10px;padding-inline:20px 0}.path span{flex-basis:100%}.path b{flex:1}}
 @media(max-width:600px){.matn{font-size:18px;padding:12px}.matn div{grid-template-columns:1fr;gap:0;line-height:1.75;padding-block:5px}.matn div+div{border-top:1px solid var(--line)}.matn div span+span{padding-inline-start:0}th,td{padding:7px 8px;font-size:15px}.ayah{font-size:24px}.seg{display:flex}.seg a{flex:1;text-align:center;padding-inline:6px}}
 @media(prefers-reduced-motion:no-preference){.nd,.opt,.btn{transition:background .15s}}
@@ -116,7 +116,7 @@ thead .old{display:inline-block;margin-inline:7px}
 .read{margin-block:10px 16px}.read summary{cursor:pointer;color:var(--f);font-weight:600;padding-block:8px}.read .cases{align-items:start}
 :root{--jl:light-dark(#0d4f3c,#5f8f7d)}
 @media(max-width:480px){.jad td,.jad tbody th{padding:8px}.arch{padding-inline:8px;min-width:38px}}
-[hidden]{display:none!important}#nsb{scroll-margin-top:80px}
+[hidden]{display:none!important}#nsb{scroll-margin-top:calc(80px + env(safe-area-inset-top))}
 @media(max-width:480px){#mout td,#mout th{padding:8px 4px;font-size:15px}}
 label.fd{align-content:end}
 
@@ -150,3 +150,9 @@ select{appearance:none;-webkit-appearance:none;padding-inline-end:38px;backgroun
 .no{color:var(--mute);font-size:16px;margin:10px 0 0}.lnk{background:none;border:0;color:var(--f);text-decoration:underline;min-height:44px;padding:0}.calcx .cnt{max-width:620px}
 .scroll{position:relative}
 .case{display:inline-block;margin:0 0 16px;padding:8px 16px;border-radius:10px;background:var(--soft);font-weight:600}
+#top{padding-top:env(safe-area-inset-top)}
+@media(display-mode:standalone){.inst{display:none!important}}
+@media(orientation:landscape){body{padding-inline:env(safe-area-inset-right) env(safe-area-inset-left)}}
+#upd{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;max-width:420px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;padding-inline:16px 8px;border-radius:12px;background:#0b3a2c;color:#fff;border:1px solid #ffffff3d}#upd button{min-height:44px;padding:0 18px;border:0;border-radius:9px;background:#fff;color:#0b3a2c;font-weight:600}
+@media(min-width:900px){#upd{bottom:20px}}
+.num{padding-inline-start:26px;margin:6px 0}.num li{padding-block:4px}.num li::marker{color:var(--f);font-weight:600}
