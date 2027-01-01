@@ -68,3 +68,11 @@ for (let i = 0; i < 60000; i++) { const x = {}; for (const k of K.ORDER) if (Mat
   const s = r.heirs.reduce((a, h) => a + h.allS, 0) + r.leftover.n * r.musahh / r.leftover.d;
   if (s !== r.musahh || r.heirs.some(h => h.eachS % 1 || h.eachS < 0 || !h.status || (h.status !== 'blocked') !== (h.eachS > 0))) { if (!bad++) console.log('BAD', JSON.stringify(x), names[i % 5], s, r.musahh, r.heirs.map(h => h.key + h.status + h.eachS).join()); } }
 assert.equal(bad, 0); console.log(n + ' مسألة مطابقة، و60000 مسألة عشوائية متزنة');
+
+// الرد مع زوجات: تصحح مسألة الزوجية أولًا (عرض الرد، الشريحة 21)
+{ const S = require('../js/engine.js').solve; let n = 0;
+  const r = S({ wife: 2, fs: 1, ps: 1 }); require('assert').deepEqual([r.radd.z0, r.radd.z, r.radd.rem, r.radd.rt, r.total, r.musahh], [4, 8, 6, 4, 16, 16]);
+  for (const wife of [1, 2, 3, 4]) for (const a of [{ daughter: 1 }, { daughter: 3 }, { fs: 1 }, { ps: 2 }, {}]) for (const b of [{ mother: 1 }, { mb: 1 }, { mb: 2 }, { mb: 5 }, {}]) { const q = S({ wife, ...a, ...b }); if (q.type !== 'radd' || q.radd.single) continue; n++;
+    require('assert')(q.musahh % q.total === 0 && q.total % q.radd.z === 0 && q.total * q.radd.rem / q.radd.z % q.radd.rt === 0, JSON.stringify({ wife, ...a, ...b }));
+    require('assert').equal(q.heirs.reduce((x, h) => x + h.allS, 0), q.musahh); }
+  console.log(n + ' مسألة رد مع الزوجات صحيحة'); }

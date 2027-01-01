@@ -291,9 +291,10 @@
         for (const g of others) g.final = div(mul(pool, g.share), os);
         if (spouse) {
           spouse.final = spouse.share;
-          const z = spouse.share.d, rem = z - 1;
+          // إذا تعددت الزوجات صُححت مسألة الزوجية أولًا، ثم نُظر بين باقيها ومسألة الرد
+          const z0 = spouse.share.d, k = raddInfo.single ? 1 : spouse.members[0].n, z = z0 * k, rem = z - k;
           total = raddInfo.single ? z : (z * rt) / gcd(rem, rt);
-          raddInfo.z = z; raddInfo.rem = rem; base = z;
+          Object.assign(raddInfo, { z0, k, z, rem }); base = z0;
         } else { total = rt; }
       } else { type = 'baqi'; leftover = sub(ONE, sum); }
     }
