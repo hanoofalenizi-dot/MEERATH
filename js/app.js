@@ -18,46 +18,67 @@
   };
   const tree = (t) => `<div class="tree"><ul>${node(t)}</ul></div>`;
 
-  /* ===== جدول المسألة ===== */
+  /* ===== جدول المسألة، على ترتيب جداول الرحبية =====
+     من اليمين: الفرض، ثم الوارث، ثم الأصل في قوس وتحته السهام، ثم المصح أو الجامعة. وجزء السهم فوق القوس. */
+  const td = (c, cls = '') => c === null ? '' : typeof c === 'object' ? `<td${c.span > 1 ? ` rowspan="${c.span}"` : ''} class="${cls}">${c.v}</td>` : `<td class="${cls}">${c}</td>`;
+  const arch = (c) => c.gap ? `<th class="gap"><span class="vh">${c.gap}</span></th>` : `<th scope="col">${c.l ? `<small>${c.l}</small>` : ''}${c.f > 1 || c.show ? `<span class="juz"><span class="vh">جزء السهم </span>${c.f}</span>` : ''}<span class="arch">${c.v}${c.old && c.old !== c.v ? `<s><span class="vh">الأصل قبل التغيير </span>${c.old}</s>` : ''}</span></th>`;
+  // cols: [{v, old, f: جزء السهم, l: عنوان فوق القوس} أو {gap}] ، rows: [{m, f, name, cells, cls}]
+  const jad = ({ cols, rows, side, note }) => `<div class="scroll"><table class="jad"><thead><tr>${side ? `<th class="gap">${side}</th>` : ''}<th class="gap"><span class="vh">الفرض</span></th><th class="gap"><span class="vh">الوارث</span></th>${cols.map(arch).join('')}</tr></thead><tbody>${rows.map((r) => `<tr class="${r.cls || ''}">${side ? td(r.m === undefined ? '' : r.m, 'mh') : ''}${td(r.f, 'fd1')}<th scope="row">${r.name}</th>${r.cells.map((c, i) => td(c, cols[i].gap ? (i % 2 ? 'nm' : 'fd1') : '')).join('')}</tr>`).join('')}</tbody></table></div>${note ? `<p class="each">${note}</p>` : ''}`;
+  const nmOf = (h) => label(h.key, 1) + (h.n > 1 ? ` / ${h.n}` : '');
+  const ASB = '<abbr title="عصبة">ع</abbr>', MHJ = '<abbr title="محجوب" class="x">م</abbr>';
   const code = (h) => h.status === 'blocked' ? `<span class="x">${h.code === 'empty' ? 'لم يبق له شيء' : 'محجوب'}</span>` : h.code === '1/6+' ? fr(1, 6) + ' والباقي' : h.code === 'r/3' ? 'ثلث الباقي' : h.code === 'muq' ? 'مقاسمة' : h.status === 'asaba' ? 'الباقي' : fr(h.frac.n, h.frac.d);
+  const sym = (h) => h.status === 'blocked' ? (h.code === 'empty' ? ASB : MHJ) : h.code === '1/6+' ? fr(1, 6) + ' ' + ASB : h.code === 'r/3' ? fr(1, 3) + ' الباقي' : h.status === 'asaba' ? ASB : fr(h.frac.n, h.frac.d);
   const caseTable = (r) => {
-    const by = Object.fromEntries(r.heirs.map((h) => [h.key, h])), rad = r.radd && r.radd.spouse, tas = r.musahh !== r.total;
-    const head = rad ? [`الزوجية ${r.radd.z}`, ...(r.radd.single ? [] : [`<span class="old">${r.radd.rb}</span>الرد ${r.radd.rt}`]), `الجامعة ${r.musahh}`]
-      : [r.total !== r.base && !(r.radd && r.radd.single) ? `<span class="old">${r.base}</span>${r.total}` : `الأصل ${r.total}`, ...(tas ? [`المصح ${r.musahh}`] : [])];
-    const pl = r.heirs.some((h) => h.n > 1 && h.eachS);
-    let first = true; const others = rad ? r.rows.filter((w) => w.group !== r.radd.spouse).reduce((a, w) => a + w.members.length, 0) : 0;
-    const body = r.rows.map((w) => w.members.map((k, i) => {
-      const h = by[k], span = w.members.length > 1 ? ` rowspan="${w.members.length}"` : ''; let cells = '';
-      if (rad) {
-        const sp = w.group === r.radd.spouse;
-        if (sp) cells += `<td>1</td>${r.radd.single ? '' : '<td></td>'}`;
-        else { if (first) { cells += `<td rowspan="${others}">${r.radd.rem}</td>`; first = false; } if (!r.radd.single && !i) { const s = w.group.share; cells += `<td${span}>${s.n * r.radd.rb / s.d}</td>`; } }
-        cells += `<td>${h.allS}</td>`;
-      } else { if (!i) cells += `<td${span}>${w.siham.d === 1 ? w.siham.n : fr(w.siham.n, w.siham.d)}</td>`; if (tas) cells += `<td>${h.allS}</td>`; }
-      return `<tr><th scope="row">${h.label}</th><td>${code(h)}</td>${cells}${pl ? `<td>${h.n > 1 ? h.eachS : ''}</td>` : ''}</tr>`;
-    }).join('')).join('');
-    const out = r.heirs.filter((h) => h.status === 'blocked').map((h) => `<tr><th scope="row">${h.label}</th><td>${code(h)}</td>${head.map(() => '<td>×</td>').join('')}${pl ? '<td></td>' : ''}</tr>`).join('');
-    const left = r.type === 'baqi' ? `<tr class="tot"><th scope="row">الباقي</th><td>لبيت المال</td>${head.map((_, i) => `<td>${i || !tas ? r.leftover.n * r.musahh / r.leftover.d : r.leftover.n * r.total / r.leftover.d}</td>`).join('')}${pl ? '<td></td>' : ''}</tr>` : '';
-    return `<div class="scroll"><table class="cs"><thead><tr><th>الوارث</th><th>نصيبه</th>${head.map((x) => `<th>${x}</th>`).join('')}${pl ? '<th>لكل واحد</th>' : ''}</tr></thead><tbody>${body}${out}${left}</tbody></table></div>`;
+    const by = Object.fromEntries(r.heirs.map((h) => [h.key, h])), R = r.radd, rad = R && R.spouse, tas = r.musahh !== r.total, cols = [], juz = tas ? r.musahh / r.total : 1;
+    const L = rad && !R.single ? r.rows.reduce((a, w) => lcm(a, w.group.share.d), 1) : 0;
+    if (rad && !R.single) cols.push({ v: L }, { v: R.z, l: 'الزوجية', f: r.total / R.z }, { v: R.rt, old: R.rb, l: 'الرد', f: R.rem * r.total / (R.z * R.rt) }, { v: r.total, l: 'الجامعة', f: juz });
+    else cols.push({ v: r.total, old: R && R.single ? 0 : r.base, f: juz });
+    if (tas) cols.push({ v: r.musahh });
+    // المحفوظات: رؤوس كل فريق لا تنقسم عليه سهامه، وتظهر إذا كان الانكسار على أكثر من فريق
+    const mh = r.rows.map((w) => { const S = w.members.map((k) => by[k]), u = Math.min(...S.map((h) => h.eachS || Infinity)), heads = S.reduce((a, h) => a + h.allS, 0) / u; return w.siham.d === 1 && heads % 1 === 0 && w.siham.n % heads ? heads / gcd(w.siham.n, heads) : 0; });
+    const showM = mh.filter(Boolean).length > 1 && mh.filter(Boolean).reduce((a, x) => lcm(a, x), 1) === juz;
+    let first = true; const others = rad ? r.rows.filter((w) => w.group !== R.spouse).reduce((a, w) => a + w.members.length, 0) : 0, rows = [];
+    let ak = false; r.rows.forEach((w, wi) => { const sy = w.members.map((k) => sym(by[k])), same = sy.every((x) => x === sy[0]), n = w.members.length;
+      w.members.forEach((k, i) => { const h = by[k], s = { v: w.siham.d === 1 ? w.siham.n : fr(w.siham.n, w.siham.d), span: n }, cells = [];
+        if (rad && !R.single) { const sp = w.group === R.spouse, g = w.group.share;
+          cells.push(i ? null : { v: g.n * L / g.d, span: n }, sp ? 1 : first ? { v: R.rem, span: others } : null, sp ? '' : i ? null : { v: g.n * R.rb / g.d, span: n }); if (!sp) first = false; }
+        cells.push(tas || rad ? (i ? null : s) : h.allS); if (tas) cells.push(h.allS);
+        if (!same) ak = true;
+        rows.push({ m: showM ? (i ? null : { v: mh[wi] || '', span: n }) : !same ? (i ? null : { v: ASB, span: n }) : '', f: same ? (i ? null : { v: sy[0], span: n }) : sy[i], name: nmOf(h), cells }); }); });
+    for (const h of r.heirs.filter((x) => x.status === 'blocked')) rows.push({ f: sym(h), name: nmOf(h), cells: cols.map(() => h.code === 'empty' ? '0' : '—'), cls: 'out' });
+    if (r.type === 'baqi') rows.push({ f: '', name: 'الباقي لبيت المال', cells: cols.map((_, i) => r.leftover.n * (i ? r.musahh : r.total) / r.leftover.d), cls: 'tot' });
+    const each = r.heirs.filter((h) => h.n > 1 && h.eachS).map((h) => `${label(h.key, 1)} ${h.eachS}`);
+    return jad({ cols, rows, side: showM ? '<small>المحفوظات</small>' : ak ? '<span class="vh">تعصيب</span>' : '', note: [L ? `بقي من الأصل ${L} بعد الفروض ${L - r.rows.reduce((a, w) => a + w.group.share.n * L / w.group.share.d, 0)}، فيُرد على غير الزوجين.` : '', each.length ? 'لكل ' + each.join('، ولكل ') + '.' : ''].filter(Boolean).join(' ') });
   };
   const fig = (b) => { const r = solve(b.case, b.opt); return `<figure><figcaption>${b.cap}</figcaption>${caseTable(r)}</figure>`; };
+  const spanUp = (rows, get, put) => { let last = null; rows.forEach((r) => { const v = get(r); if (v === '"') { last.span++; put(r, null); } else { last = { v: frs(v || ''), span: 1 }; put(r, last); } }); };
+  const jadwal = (j) => { const rows = j.rows.map(([f, name, ...cells]) => ({ f, name, cells })); spanUp(rows, (r) => r.f, (r, v) => { r.f = v; }); return `<figure><figcaption>${j.cap}</figcaption>${jad({ cols: j.cols, rows, note: j.note })}</figure>`; };
+  const readBox = () => `<details class="read"><summary>كيف أقرأ جدول المسألة؟</summary><div class="cases">${fig({ case: { husband: 1, daughter: 3, mother: 1 }, cap: 'مثال: زوج وثلاث بنات وأم' })}<ul class="ls"><li><b>العمود الأيمن:</b> الفرض. و«ع» عصبة، و«م» محجوب.</li><li><b>العمود الثاني:</b> الوارث وعدده، فمعنى «بنت / 3» ثلاث بنات.</li><li><b>القوس:</b> أصل المسألة، وتحته سهام كل وارث.</li><li><b>العدد المشطوب:</b> الأصل قبل العول أو الرد، وفوقه ما صار إليه. هنا عالت من 12 إلى 13.</li><li><b>العدد فوق القوس:</b> جزء السهم. اضربه في الأصل وفي السهام: 13 × 3 = 39.</li><li><b>القوس الأخير:</b> المصح أو الجامعة، وتحته النصيب النهائي.</li><li><b>المحفوظات:</b> تظهر إذا انكسرت السهام على أكثر من فريق، وهي ما نحفظه من رؤوس كل فريق.</li></ul></div></details>`;
 
   /* ===== عناصر الدرس ===== */
   const ayah = (t, r, p) => `<div><p class="ayah">﴿${t}﴾ <small>${r}</small></p>${p ? `<p>${p}</p>` : ''}</div>`;
   const matn = (m, pg) => `<div class="matn">${m.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('')}<small>متن الرحبية، ص ${pg} من الشرح</small></div>`;
   const steps = (t, items) => `<section class="steps" data-steps><h3>${t}</h3><ol>${items.map((x, i) => `<li data-n="${i + 1}"${i ? ' hidden' : ''}>${x}</li>`).join('')}</ol><div class="row"><button class="btn on" data-act="step">الخطوة التالية</button><button class="btn" data-act="stepall">اعرض الحل كله</button></div></section>`;
-  const munas = (m) => { const g = gcd(m.d, m.m2), a = m.m2 / g, b = m.d / g, J = m.m1 * a, rel = b * g === m.m2 * Math.floor(m.d / m.m2) ? 'انقسام' : g > 1 ? 'موافقة' : 'مباينة';
-    return `<figure><figcaption>${m.cap}</figcaption><div class="scroll"><table class="cs"><thead><tr><th>الوارث</th><th>الأولى ${m.m1}<br>× ${a}</th><th>الثانية ${m.m2}<br>× ${b}</th><th>الجامعة ${J}</th></tr></thead><tbody>${m.rows.map(([n, x, y, dead]) => `<tr><th scope="row">${n}</th><td>${x || ''}</td><td>${dead ? '<span class="x">ت</span>' : y || ''}</td><td>${dead ? '×' : x * a + y * b}</td></tr>`).join('')}</tbody></table></div><p>بين سهام الثاني ${m.d} ومسألته ${m.m2} ${rel}، فالجامعة ${m.m1} × ${a} = ${J}.</p></figure>`; };
-  const haml = (o) => { const E = [['ميت', 0, 0], ['ذكر', 1, 0], ['أنثى', 0, 1], ['ذكران', 2, 0], ['أنثيان', 0, 2], ['ذكر وأنثى', 1, 1]].map(([t, x, y]) => ({ t, r: solve({ ...o.fixed, [o.m]: x, [o.f]: y }) })); const J = E.reduce((a, e) => lcm(a, e.r.musahh), 1);
-    const ks = Object.keys(o.fixed), sh = (e, k) => { const h = e.r.heirs.find((z) => z.key === k); return h ? h.allS * J / e.r.musahh : 0; }; let given = 0;
-    const rows = ks.map((k) => { const v = E.map((e) => sh(e, k)), mn = Math.min(...v); given += mn; return `<tr><th scope="row">${label(k, o.fixed[k])}</th>${v.map((x) => `<td>${x}</td>`).join('')}<td><b>${mn}</b></td></tr>`; }).join('');
-    return `<figure><figcaption>${o.cap}</figcaption><div class="scroll"><table class="cs"><thead><tr><th>الجامعة ${J}</th>${E.map((e) => `<th>${e.t}</th>`).join('')}<th>يعطى الآن</th></tr></thead><tbody>${rows}<tr><th scope="row">الحمل</th>${E.map((e) => `<td>${sh(e, o.m) + sh(e, o.f)}</td>`).join('')}<td></td></tr><tr class="tot"><th scope="row">الموقوف</th><td colspan="6"></td><td>${J - given}</td></tr></tbody></table></div></figure>`; };
+  const munas = (m) => { const g = gcd(m.d, m.m2), a = m.m2 / g, b = m.d / g, J = m.m1 * a, rel = m.d % m.m2 === 0 ? 'انقسام' : g > 1 ? 'موافقة' : 'مباينة';
+    const rows = m.rows.map(([n, x, y, dead, f1, f2, n2]) => ({ f1, f2, name: n, cells: [x || '', null, dead ? '<abbr title="مات قبل القسمة" class="x">ت</abbr>' : n2 || '', dead ? '—' : y || (n2 ? '—' : ''), dead ? '—' : x * a + y * b], cls: dead ? 'out' : '' }));
+    spanUp(rows, (r) => r.f1, (r, v) => { r.f = v; }); spanUp(rows, (r) => r.f2, (r, v) => { r.cells[1] = v; });
+    return `<figure><figcaption>${m.cap}</figcaption>${jad({ cols: [{ v: m.m1, l: 'الأولى', f: a, show: 1 }, { gap: 'الفرض في الثانية' }, { gap: 'صلته بالميت الثاني' }, { v: m.m2, l: 'الثانية', f: b, show: 1 }, { v: J, l: 'الجامعة' }], rows, note: `«ت»: مات قبل القسمة. وبين سهام الثاني ${m.d} ومسألته ${m.m2} ${rel}، فالجامعة ${m.m1} × ${a} = ${J}.` })}</figure>`; };
+  // جدول التقادير للحمل والمفقود والخنثى: لكل وارث الأقل، ويوقف الباقي
+  const taqdir = (cap, E, rows, absent) => { const J = E.reduce((a, e) => lcm(a, e.r.musahh), 1), cols = [], two = E.length < 3; let given = 0;
+    for (const e of E) { const f = J / e.r.musahh; if (two && f > 1) cols.push({ v: e.r.musahh, l: e.t, f }, { v: J, l: '' }); else cols.push({ v: J, l: e.t }); }
+    const out = rows.map(([name, get]) => { const v = E.map((e) => get(e)), mn = name === absent ? 0 : Math.min(...v.map((x, i) => x * J / E[i].r.musahh)), mx = Math.max(...v.map((x, i) => x * J / E[i].r.musahh)); given += mn;
+      return { f: '', name, v, mn, df: name === absent ? null : mx - mn }; });
+    const held = J - given, sum = out.reduce((a, r) => a + (r.df || 0), 0), ok = absent ? sum <= held : sum === held;
+    return `<figure><figcaption>${cap}</figcaption>${jad({ cols: [...cols, { v: given, l: 'يعطى' }, { v: held, l: 'يوقف' }], rows: out.map((r, i) => ({ f: null, name: r.name, cells: [...r.v.flatMap((x, k) => { const f = J / E[k].r.musahh; return two && f > 1 ? [x || '—', x * f || '—'] : [x * f || '—']; }), r.mn ? `<b>${r.mn}</b>` : '—', ok ? (r.df === null ? held - sum : r.df) : i ? null : { v: held, span: out.length }] })) }).replace('<th class="gap"><span class="vh">الفرض</span></th>', '')}</figure>`; };
+  const one = (e, k, each) => { const h = e.r.heirs.find((z) => z.key === k); return h ? (each ? h.eachS : h.allS) || 0 : 0; };
+  const haml = (o) => taqdir(o.cap, [['ميت', 0, 0], ['ذكر', 1, 0], ['أنثى', 0, 1], ['ذكران', 2, 0], ['أنثيان', 0, 2], ['ذكر وأنثى', 1, 1]].map(([t, x, y]) => ({ t, r: solve({ ...o.fixed, [o.m]: x, [o.f]: y }) })), [...Object.keys(o.fixed).map((k) => [label(k, 1) + (o.fixed[k] > 1 ? ' / ' + o.fixed[k] : ''), (e) => one(e, k)]), ['الحمل', (e) => one(e, o.m) + one(e, o.f)]], 'الحمل');
+  const taq = (o) => taqdir(o.cap, o.cases.map(([t, h], i) => ({ t, i, r: solve(h) })), o.rows.map(([n, ks]) => [n, (e) => one(e, ks[e.i], 1)]), o.absent);
   const nisbaW = () => `<section class="steps"><h3>جرّب: ما العلاقة بين العددين؟</h3><div class="flds" style="max-width:340px;margin-block:10px"><label class="fd">العدد الأول<input type="text" inputmode="numeric" id="n1" value="8"></label><label class="fd">العدد الثاني<input type="text" inputmode="numeric" id="n2" value="12"></label></div><p id="nout" aria-live="polite"></p></section>`;
   const nisbaOut = () => { const o = $('#nout'); if (!o) return; const a = toNum($('#n1').value), b = toNum($('#n2').value); if (!(a > 0 && b > 0 && a % 1 === 0 && b % 1 === 0 && a <= 1e6 && b <= 1e6)) { o.textContent = 'اكتب عددين صحيحين أكبر من الصفر.'; return; }
     const r = nisba(a, b), w = { مماثلة: `العددان متساويان، فنكتفي بأحدهما: ${r.r}.`, مداخلة: `${Math.max(a, b)} تنقسم على ${Math.min(a, b)} بلا كسر، فنكتفي بالأكبر: ${r.r}.`, موافقة: `ينقسمان معًا على ${r.g}. وفق ${a} هو ${a / r.g}، و${a / r.g} × ${b} = ${r.r}.`, مباينة: `لا يجتمعان في القسمة إلا على الواحد، فنضرب: ${a} × ${b} = ${r.r}.` };
     o.innerHTML = `<b>${r.t}.</b> ${w[r.t]}`; };
   const table = (t) => `<div class="scroll"><table><thead><tr>${t[0].map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map((r) => `<tr>${r.map((x, i) => i ? `<td>${frs(x)}</td>` : `<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const block = (b) => b.h ? `<h2>${b.h}</h2>` : b.p && !b.ayah ? `<p>${b.p}</p>` : b.ul ? `<ul class="ls">${b.ul.map((x) => `<li>${x}</li>`).join('')}</ul>` : b.ayah ? ayah(b.ayah, b.ref, b.p) : b.matn ? matn(b.matn, b.pg) : b.note ? `<p class="note">${b.note}</p>` : b.tree ? tree(b.tree) : b.table ? table(b.table) : b.steps ? steps(b.steps, b.items) : b.munas ? munas(b.munas) : b.haml ? haml(b.haml) : b.widget ? nisbaW()
+  const block = (b) => b.h ? `<h2>${b.h}</h2>` : b.p && !b.ayah ? `<p>${b.p}</p>` : b.ul ? `<ul class="ls">${b.ul.map((x) => `<li>${x}</li>`).join('')}</ul>` : b.ayah ? ayah(b.ayah, b.ref, b.p) : b.matn ? matn(b.matn, b.pg) : b.note ? `<p class="note">${b.note}</p>` : b.tree ? tree(b.tree) : b.table ? table(b.table) : b.steps ? steps(b.steps, b.items) : b.munas ? munas(b.munas) : b.haml ? haml(b.haml) : b.taq ? taq(b.taq) : b.jadwal ? jadwal(b.jadwal) : b.widget === 'read' ? readBox() : b.widget ? nisbaW()
     : b.views ? `<section class="views"><h3>${b.views}</h3><dl>${b.items.map(([v, w, y, k]) => `<div><dt>${v}</dt><dd>${w}${k ? ' <span class="ksa">المعمول به في النظام السعودي</span>' : ''}</dd><dd class="why">${y}</dd></div>`).join('')}</dl></section>` : '';
   const blocks = (bs) => { let out = '', run = []; const flush = () => { if (run.length) out += `<div class="cases">${run.join('')}</div>`; run = []; }; for (const b of bs) if (b.case) run.push(fig(b)); else { flush(); out += block(b); } flush(); return out; };
   const quiz = (qs) => qs.map(([q, o, a, w], i) => `<div class="q" data-a="${a}"><b>${i + 1}. ${q}</b><div class="row">${o.map((x, j) => `<button class="opt" data-act="ans" data-j="${j}">${x}</button>`).join('')}</div><p hidden>${w}</p></div>`).join('');
@@ -136,7 +157,7 @@
   const drawCalc = () => { if (!$('#fam')) return; const r = solve(C.h, PRESETS[C.m]), f = document.activeElement?.dataset?.k; $('#csex').value = C.sex; $('#cm').value = C.m;
     $('#fam').innerHTML = famSvg(r); if (f) $(`#fam [data-k=${f}]`)?.focus({ preventScroll: true });
     $('#cnt').innerHTML = r.heirs.map((h) => `<li><span>${NM[h.key].replace('|', ' ')}</span><span class="pm"><button data-act="dec" data-k="${h.key}" aria-label="أنقص">−</button><output>${h.n}</output><button data-act="add" data-k="${h.key}" aria-label="زد"${h.n >= HEIRS[h.key].max ? ' disabled' : ''}>+</button></span></li>`).join('') + (r.heirs.length ? '<li><button class="btn" data-act="clear">امسح الكل</button></li>' : '');
-    $('#res').innerHTML = r.empty ? '<h2>أضف الورثة</h2><p>اضغط أي قريب في الشجرة ليبدأ الحل.</p>' : `<h2>الحل</h2>${caseTable(r)}${solution(r)}`; $('#shr').innerHTML = r.empty ? '<p>أضف الورثة لتظهر نسبة كل واحد.</p>' : shares(r); $('#mout').innerHTML = r.empty ? '' : moneyOut(r); store.set('calc', C); };
+    $('#res').innerHTML = r.empty ? '<h2>أضف الورثة</h2><p>اضغط أي قريب في الشجرة ليبدأ الحل.</p>' : `<h2>الحل</h2>${caseTable(r)}${readBox()}${solution(r)}`; $('#shr').innerHTML = r.empty ? '<p>أضف الورثة لتظهر نسبة كل واحد.</p>' : shares(r); $('#mout').innerHTML = r.empty ? '' : moneyOut(r); store.set('calc', C); };
 
   /* ===== التدريب ===== */
   const OPTS = [['1/2', 'النصف'], ['1/4', 'الربع'], ['1/8', 'الثمن'], ['2/3', 'الثلثان'], ['1/3', 'الثلث'], ['1/6', 'السدس'], ['r/3', 'ثلث الباقي'], ['rest', 'الباقي تعصيبًا'], ['1/6+', 'السدس والباقي'], ['none', 'لا يرث']];
