@@ -116,7 +116,5 @@ thead .old{display:inline-block;margin-inline:7px}
 :root{--jl:light-dark(#0d4f3c,#5f8f7d)}
 @media(max-width:480px){.jad td,.jad tbody th{padding:8px}.arch{padding-inline:8px;min-width:38px}}
 [hidden]{display:none!important}#nsb{scroll-margin-top:80px}
-@media(max-width:480px){#mout td,#mout th{padding:8px 4px;font-size:15px}#cval{grid-template-columns:1fr 1fr!important}}
-.whole{margin-top:16px;padding:16px;border-radius:14px;background:var(--yb)}.whole p{margin:0}.whole .scroll{margin-bottom:10px}.whole .scroll{background:var(--bg)}
+@media(max-width:480px){#mout td,#mout th{padding:8px 4px;font-size:15px}}
 label.fd{align-content:end}
-.kd small{display:block;font-weight:400;font-size:13.5px;line-height:1.3}
