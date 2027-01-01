@@ -155,4 +155,4 @@ select{appearance:none;-webkit-appearance:none;padding-inline-end:38px;backgroun
 @media(orientation:landscape){body{padding-inline:env(safe-area-inset-right) env(safe-area-inset-left)}}
 #upd{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;max-width:420px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;padding-inline:16px 8px;border-radius:12px;background:#0b3a2c;color:#fff;border:1px solid #ffffff3d}#upd button{min-height:44px;padding:0 18px;border:0;border-radius:9px;background:#fff;color:#0b3a2c;font-weight:600}
 @media(min-width:900px){#upd{bottom:20px}}
-.num{padding-inline-start:26px;margin:6px 0}.num li{padding-block:4px}.num li::marker{color:var(--f);font-weight:600}
+.num{list-style:decimal;padding-inline-start:26px;margin:6px 0}.num li{padding-block:4px}.num li::marker{color:var(--f);font-weight:600}
