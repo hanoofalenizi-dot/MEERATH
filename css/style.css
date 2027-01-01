@@ -100,3 +100,5 @@ label.fd{display:grid;gap:4px;font-size:15.5px;color:var(--mute)}input[type=text
 @media(prefers-reduced-motion:no-preference){.nd,.opt,.btn{transition:background .15s}}
 
 @media(max-width:480px){.flds:has(select){grid-template-columns:1fr}}
+@media(max-width:480px){th,td{padding:8px 5px}}
+thead .old{display:inline-block;margin-inline:7px}
