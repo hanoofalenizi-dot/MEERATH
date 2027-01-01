@@ -21,7 +21,7 @@ const T = [
   ['الوجيز 133: أبناء وبنتان', 'm', { son: 4, daughter: 2 }, [['0.son.1', {}]], 8, { '0.son': 6, '0.daughter': 2 }, , 1],
   ['الوجيز 133: إخوة وأخوات', 'm', { fb: 2, fs: 3 }, [['0.fb.1', {}]], 5, { '0.fb': 2, '0.fs': 3 }, , 1],
   ['الوجيز 134: 1800 دينار', 'm', { father: 1, mother: 1, son: 1, daughter: 2 }, [['0.son.1', { son: 1, wife: 1 }]], 72, { '0.father': 16, '0.mother': 16, '0.daughter': 24, '1.son': 13, '1.wife': 3 }, , 1],
-  ['الوجيز 135: ابن وبنت', 'm', { son: 1, daughter: 1 }, [['0.son.1', { daughter: 1 }]], 3, { '0.daughter': 2, '1.daughter': 1 }, , 1],
+  ['الوجيز 135: ابن وبنت، وقسمة الكتاب للـ800 فيها خطأ حسابي (200 و200)، والصواب 400 و400', 'm', { son: 1, daughter: 1 }, [['0.son.1', { daughter: 1 }]], 3, { '0.daughter': 2, '1.daughter': 1 }, , 1],
 ];
 for (const [t, sex, h, D, J, want, m, short] of T) {
   const r = M.run({ sex, h, m, deaths: D.map(([who, add, ov]) => ({ who, add, ov })) }), q = short ? r.g : 1, got = {};
@@ -46,5 +46,5 @@ for (let i = 0; i < 20000; i++) { const sex = R(['m', 'f']), pick = (s, c) => { 
     const al = r.steps[d + 1].opts, w = R(Object.keys(al).filter((x) => al[x].alt.length)); if (w && Math.random() < .5) inp.deaths[d].ov = { [w]: R(al[w].alt) };
     r = M.run(inp); if (r.bad || r.steps[d + 1].none) { bad++; break; } n++;
     assert.equal(r.sum, r.J, JSON.stringify(inp)); for (const x of Object.values(r.S)) assert(Number.isInteger(x) && x >= 0, JSON.stringify(inp)); } }
-console.log(T.length + ' مسألة مناسخات مطابقة للمراجع، و' + n + ' مناسخة عشوائية متزنة');
+console.log(T.length + ' مسألة مناسخات صحيحة (19 كما في المراجع، وواحدة بعد تصحيح حسابها)، و' + n + ' مناسخة عشوائية متزنة');
 if (process.argv[2]) console.log('متروك', bad);
