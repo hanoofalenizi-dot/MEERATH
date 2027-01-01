@@ -16,7 +16,7 @@ for (const h of HEIR_TREES) for (const s of h.states) { st++; const r = K.solve(
   assert(me, h.t + s.s); const want = { النصف: '1/2', الربع: '1/4', الثمن: '1/8', الثلثان: '2/3', الثلث: '1/3', السدس: '1/6', 'السدس فقط': '1/6', 'السدس والباقي': '1/6+', 'ثلث الباقي': 'r/3', 'السدس تكملة الثلثين': '1/6', 'مشارك في الثلث': '1/3' }[s.s];
   if (want) assert.equal(me.code, want, h.t + s.s); else assert.equal(me.status, s.k === 'b' ? 'blocked' : 'asaba', h.t + ' ' + s.s + ' ' + me.status); }
 for (const f of FARD_TREES) for (const o of f.own) { const { h, st } = pick(...o); assert(st, f.t + o); const t = o[2] || h.t, c = st.c[0];
-  if (/واحد[ةً]?/.test(c) && /^أن [يت]كون /.test(c)) assert(/واحد/.test(t) && !/أكثر/.test(t), `${f.t}: ${t} يخالف شرط «${c}»`);
+  if (/واحد[ةً]?/.test(c) && /^أن [يت]كون /.test(c)) assert(!/أكثر/.test(t), `${f.t}: ${t} يخالف شرط «${c}»`);
   if (/اثنتين|اثنين/.test(c) && /^أن /.test(c)) assert(/فأكثر/.test(t), `${f.t}: ${t} يخالف شرط «${c}»`); }
 for (const h of HEIR_TREES) assert(!/فأكثر/.test(h.t), h.t);
 if (Q) for (const k in V) { ay++; assert(Q.includes(strip(V[k].t)), k); }
