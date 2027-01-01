@@ -7,6 +7,7 @@ LESSONS.forEach((l, i) => assert(!i || l.stage >= LESSONS[i - 1].stage, 'ترت�
 let cases = 0, ay = 0; const Q = process.argv[2] && strip(require(require('path').resolve(process.argv[2])).flatMap((s) => s.verses.map((v) => v.text)).join(' '));
 for (const l of LESSONS) { for (const q of l.quiz) assert(q[1][q[2]] && q[3], q[0]);
   for (const b of l.body) { if (b.case) { const r = K.solve(b.case, b.opt); cases++; assert.equal(r.heirs.reduce((a, h) => a + h.allS, 0), r.musahh); }
+    if (b.jadwal) b.jadwal.cols.forEach((c, i) => assert(Math.abs(b.jadwal.rows.reduce((a, r) => a + (+r[i + 2] || 0), 0) - c.v) < 1e-9, l.id + ' ' + b.jadwal.cap + ' ' + c.l));
     if (b.munas) { const m = b.munas, g = K.gcd(m.d, m.m2), J = m.m1 * m.m2 / g; assert.equal(m.rows.reduce((a, r) => a + (r[3] ? 0 : r[1] * m.m2 / g + r[2] * m.d / g), 0), J); } } 
   for (const m of JSON.stringify(l).matchAll(/﴿([^﴾]+)﴾|"ayah":"([^"]+)"/g)) { ay++; if (Q) assert(Q.includes(strip(m[1] || m[2])), m[0]); } }
 // كل حال في مشجرات الورثة يطابق ما يحسبه المحرك في مثاله
