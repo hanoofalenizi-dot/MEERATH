@@ -343,10 +343,10 @@
 
   const nisba = (a, b) => {
     const g = gcd(a, b);
-    if (a === b) return { t: 'مماثلة', r: a, g };
-    if (g === Math.min(a, b)) return { t: 'مداخلة', r: Math.max(a, b), g };
-    if (g > 1) return { t: 'موافقة', r: lcm(a, b), g };
-    return { t: 'مباينة', r: a * b, g };
+    if (a === b) return { t: 'تماثل', r: a, g };
+    if (g === Math.min(a, b)) return { t: 'تداخل', r: Math.max(a, b), g };
+    if (g > 1) return { t: 'توافق', r: lcm(a, b), g };
+    return { t: 'تباين', r: a * b, g };
   };
   return { solve, HEIRS, ORDER, PRESETS, label, F, add, mul, sub, gcd, lcm, fname, nisba };
 });
