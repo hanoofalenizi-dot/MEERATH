@@ -156,3 +156,25 @@ select{appearance:none;-webkit-appearance:none;padding-inline-end:38px;backgroun
 #upd{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;max-width:420px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;padding-inline:16px 8px;border-radius:12px;background:#0b3a2c;color:#fff;border:1px solid #ffffff3d}#upd button{min-height:44px;padding:0 18px;border:0;border-radius:9px;background:#fff;color:#0b3a2c;font-weight:600}
 @media(min-width:900px){#upd{bottom:20px}}
 .num{list-style:decimal;padding-inline-start:26px;margin:6px 0}.num li{padding-block:4px}.num li::marker{color:var(--f);font-weight:600}
+/* ضبط دقيق: المحاذاة والمسافات ووضوح النص ومساحة اللمس */
+p,.stage small,.plan small,.nd small{text-wrap:pretty}
+.band.deep>p:last-child,.les>p:last-child,.sec .les>:last-child{margin-bottom:0}
+.band.deep>p:first-child a{display:inline-flex;align-items:center;min-height:44px}
+footer a{min-height:44px;min-width:44px}
+.leaf>a{min-height:46px}
+.tree{--tl:light-dark(#9dbfa8,#3f6552)}.tree .root>ul>li::before,.tree .root>ul>li::after,.tree .root>ul::before{border-color:var(--tl)!important}
+.tree button.nd{min-height:46px}.tree button.nd::after{top:50%;translate:0 -50%}
+.tree .nd:has(>small>.fr){display:flex;align-items:center;gap:12px}.tree .nd>small>.fr{display:inline-flex;font-size:16px;color:var(--ink)}
+.tree .nd b{font-size:17px}.nd small{font-size:15px}
+.cnt li:last-child{border-bottom:0}
+.opt.no{margin:0;font-size:inherit}.q{padding-block:20px}.q .row{margin-top:12px}
+.btn,.opt,.chips>*,.nd,.pm button{-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:no-preference){.btn,.opt,.pm button{transition:transform .12s ease-out}.btn:active,.opt:active,.pm button:active{transform:scale(.97)}}
+@media(max-width:899px){#nav a{font-size:14px}
+.nx{display:grid;grid-template-columns:1fr 1fr}.nx .btn{padding-inline:10px;text-align:center;line-height:1.5}.nx .btn:last-child{grid-column:2}
+.chips[aria-label=الفروض]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.chips[aria-label=الفروض]>*{justify-content:center;padding-inline:6px;white-space:nowrap}
+.q .row{align-items:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.q .opt{padding-inline:8px;line-height:1.5}
+.jad .arch s{font-size:14px}.fr{font-size:.94em}}
+.jad thead small,.leaf .ev small{font-size:14px}
+@media(min-width:1200px){.tree .root>ul>li>.nd{min-width:150px}}
+@media(min-width:1000px){.down>ul::before{inset-inline:calc((100% - (var(--n) - 1)*12px)/(2*var(--n)) - 1.5px)}}
